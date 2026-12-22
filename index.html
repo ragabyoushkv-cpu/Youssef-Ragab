@@ -94,6 +94,23 @@ select{font-family:inherit;font-size:15px;padding:7px 10px;border-radius:10px;bo
 .heard{text-align:center;font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.8}
 .loading{text-align:center;padding:40px;color:var(--muted);font-size:16px}
 .note{text-align:center;font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.7}
+/* ---- التاريخ الميلادي والهجري ---- */
+header .hdate{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;background:rgba(217,180,91,.10);border:1px solid var(--line);border-radius:22px;padding:7px 14px;font-size:12.5px;color:#e7dcc2;font-weight:700;line-height:1.5;max-width:100%}
+header .hdate .hsep{color:var(--gold);opacity:.7}
+header .hdate .hj{color:var(--gold2)}
+/* ---- وقت أذكار الصباح والمساء ---- */
+.adh-time{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:2px 0 12px}
+.adh-time .at-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:#dcebe6;padding:4px 0}
+.adh-time .at-row .at-k{font-weight:700;color:var(--gold2);font-size:14.5px}
+.adh-time .at-row .at-v{font-size:13px;color:#c8d8d2}
+.adh-time .at-tz{margin-top:6px;font-size:11.5px;color:#7d938c;text-align:center}
+.adh-time .at-warn{margin-top:3px;font-size:11.5px;color:#d3b573;text-align:center;line-height:1.65}
+.adh-time .at-now{margin-top:8px;border-top:1px solid var(--line);padding-top:9px;font-size:12.5px;color:var(--muted);text-align:center;line-height:1.75}
+.adh-time .at-now b{color:var(--gold2)}
+.chip .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#33544c;margin-inline-start:6px;vertical-align:middle}
+.chip.now{border-color:rgba(217,180,91,.75);box-shadow:0 0 0 1px rgba(217,180,91,.25) inset}
+.chip.now .dot{background:#7ff0c4;box-shadow:0 0 8px #35d39f}
+.chip.on .dot{background:#2a1c00;box-shadow:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px}
 .card h3{margin:0 0 4px;font-size:16px;color:var(--gold2)}
 .card p.sm{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
@@ -197,7 +214,7 @@ select{font-family:inherit;font-size:15px;padding:7px 10px;border-radius:10px;bo
 <header>
   <div class="hbg ph0" id="hdrBg"></div>
   <div class="hveil"></div>
-  <div class="hinner"><h1>نور القرآن</h1><div class="sub">استمع · احفظ · سبّح · صلّ</div></div>
+  <div class="hinner"><h1>نور القرآن</h1><div class="sub">استمع · احفظ · سبّح · صلّ</div><div class="hdate" id="hdate"><span id="hdateG">—</span><span class="hsep">·</span><span class="hj" id="hdateH">—</span></div></div>
 </header>
 
 <div class="wrap">
@@ -251,7 +268,16 @@ select{font-family:inherit;font-size:15px;padding:7px 10px;border-radius:10px;bo
 <section id="v-adhkar" class="hidden">
   <div class="hero"><div class="hbg ph3"></div><div class="hveil"></div>
     <div class="htxt"><b>الأذكار</b><span>الصباح والمساء · بعد الصلاة · النوم — تشتغل من غير نت</span></div></div>
+  <div class="adh-time">
+    <div class="at-row"><span class="at-k">أذكار الصباح</span><span class="at-v" id="atMorn">—</span></div>
+    <div class="at-row"><span class="at-k">أذكار المساء</span><span class="at-v" id="atEve">—</span></div>
+    <div class="at-now" id="atNow">—</div>
+    <div class="at-tz" id="atTz">المواقيت بتوقيت مصر (Africa/Cairo)</div>
+    <div class="at-warn">المواقيت تقريبية — راجعها مع مسجدك أو تطبيق مواقيت</div>
+  </div>
+  <div class="row"><span>المدينة</span><select data-city onchange="setCity(this.value)"></select></div>
   <div class="catbar" id="catbar"></div>
+  <div class="note" id="adhNote"></div>
   <div id="adhkarList"></div>
   <button class="act b3" style="margin-top:4px" onclick="resetAdhkar()">↺ تصفير عدادات القسم</button>
   <div class="note">المصدر: حصن المسلم — اضغط على العداد في كل ذكر وهو بينقص لوحده.</div>
@@ -268,6 +294,7 @@ select{font-family:inherit;font-size:15px;padding:7px 10px;border-radius:10px;bo
       <div class="sub2" id="nextSub"></div>
     </div>
     <div class="ptimes" id="ptimes"></div>
+    <div class="row"><span>المدينة</span><select data-city onchange="setCity(this.value)"></select></div>
   </div>
   <div class="card">
     <h3>اتجاه القبلة</h3>
@@ -282,7 +309,7 @@ select{font-family:inherit;font-size:15px;padding:7px 10px;border-radius:10px;bo
     <div class="note" id="qiblaNote"></div>
     <button class="act b3" style="margin-top:10px" onclick="initLocation(true)">حدّد موقعي من جديد</button>
   </div>
-  <div class="note">الحساب على طريقة الهيئة المصرية العامة للمساحة (الفجر ١٩.٥° · العشاء ١٧.٥°) — من غير نت، وبيستخدم ساعة التليفون.</div>
+  <div class="note">الحساب على طريقة الهيئة المصرية العامة للمساحة (الفجر ١٩.٥° · العشاء ١٧.٥°) — من غير نت، وبيستخدم ساعة التليفون.<br><b style="color:#e0c98a">المواقيت تقريبية</b> — راجعها مع مسجدك أو تطبيق مواقيت، ممكن تفرق دقيقة أو دقيقتين.</div>
 </section>
 
 <!-- ===== الأذان ===== -->
@@ -363,7 +390,8 @@ select{font-family:inherit;font-size:15px;padding:7px 10px;border-radius:10px;bo
 <script>
 const ICON192='data:image/png;base64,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';
 const ICON512='data:image/png;base64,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';
-const ADHKAR=[{"k":"morning","n":"أذكار الصباح والمساء","src":"أذكار الصباح والمساء","items":[{"t":"أَعُوذُ بِاللَّهِ مِنَ الشَّيطَانِ الرَّجِيمِ ﴿اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالْأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾.","r":1},{"t":"بسم الله الرحمن الرحيم ﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ ۞ لَمْ يَلِدْ وَلَمْ يُولَدْ ۞ وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ﴾. بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۞ مِن شَرِّ مَا خَلَقَ ۞ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۞ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۞ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾. بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۞ مَلِكِ النَّاسِ ۞ إِلَهِ النَّاسِ ۞ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۞ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۞ مِنَ الْجِنَّةِ وَ النَّاسِ﴾ (ثلاثَ مرَّاتٍ).","r":3},{"t":"أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيرَ مَا بَعْدَهُ ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ. [ وإذا أمسى قال: أمسينا وأمسى الملك للَّه] [وإذا أمسى قال: رب أسألك خير ما في هذه الليلة، وخير ما بعدها، وأعوذ بك من شر ما في هذه الليلة، وشر ما بعدها.]","r":1},{"t":"اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا ، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ. [وإذا أمسى قال: اللَّهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير.]","r":1},{"t":"اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنوبَ إِلاَّ أَنْتَ.","r":1},{"t":"اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتِكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ (أربعَ مَرَّاتٍ).[ وإذا أمسى قال: اللَّهم إني أمسيت...]","r":4},{"t":"اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ. [وإذا أمسى قال: اللَّهم ما أمسى بي...]","r":1},{"t":"اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ (ثلاثَ مرَّاتٍ).","r":3},{"t":"حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيهِ تَوَكَّلتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ (سَبْعَ مَرّاتٍ).","r":1},{"t":"اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ: فِي دِينِي وَدُنْيَايَ وَأَهْلِي، وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَينِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي.","r":1},{"t":"اللَّهُمَّ عَالِمَ الغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطانِ وَشَرَكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ.","r":1},{"t":"بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلاَ فِي السّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ (ثلاثَ مرَّاتٍ).","r":3},{"t":"رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالْإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ صلى الله عليه وسلم نَبِيّاً (ثلاثَ مرَّاتٍ).","r":3},{"t":"يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغيثُ أَصْلِحْ لِي شَأْنِيَ كُلَّهُ وَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.","r":1},{"t":"أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُـمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذَا الْيَوْمِ:فَتْحَهُ، وَنَصْرَهُ، وَنورَهُ، وَبَرَكَتَهُ، وَهُدَاهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ. [وإذا أمسى قال: أمسينا وأمسى الملك للَّه ربّ العالمين اللَّهم إني أسألك خير هذه الليلة: فتحها، ونصرها، ونورها، وبركتها، وهداها، وأعوذ بك من شر ما فيها، وشر ما بعدها.]","r":1},{"t":"أَصْبَحْنا عَلَى فِطْرَةِ الْإِسْلاَمِ، وَعَلَى كَلِمَةِ الْإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صلى الله عليه وسلم، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشرِكِينَ. [وإذا أمسى قال: أمسينا على فطرة الإسلام...]","r":1},{"t":"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ (مائة مرَّةٍ).","r":100},{"t":"لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ (عشرَ مرَّات) ، أَوْ (مرَّةً واحدةً عندَ الكَسَلِ).","r":10},{"t":"لاَ إِلَهَ إِلاَّ اللَّهُ، وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ (مائةَ مرَّةٍ إذا أصبحَ).","r":100},{"t":"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ (ثلاثَ مرَّاتٍ إذا أصبحَ).","r":3},{"t":"اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً (إذا أصبحَ).","r":1},{"t":"أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ (مِائَةَ مَرَّةٍ فِي الْيَوْمِ).","r":100},{"t":"أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ (ثلاثَ مرَّاتٍ إذا أمسى).","r":3},{"t":"اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبَيِّنَا مُحَمَّدٍ (عشرَ مرَّاتٍ).","r":10}]},{"k":"prayer","n":"أذكار بعد الصلاة","src":"الأذكار بعد السلام من الصلاة","items":[{"t":"أَسْتَغْفِرُ اللَّهَ (ثَلاَثَاً) اللَّهُمَّ أَنْتَ السَّلاَمُ، وَمِنْكَ السَّلاَمُ، تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالْإِكْرَامِ.","r":1},{"t":"لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ [ثلاثاً]، اللَّهُمَّ لاَ مَانِعَ لِمَا أَعْطَيْتَ، وَلاَ مُعْطِيَ لِمَا مَنَعْتَ، وَلاَ يَنْفَعُ ذَا الْجَدِّ مِنْكَ الجَدُّ.","r":1},{"t":"لَا إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ، وَلاَ نَعْبُدُ إِلاَّ إِيَّاهُ, لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لَا إِلَهَ إِلاَّ اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الكَافِرُونَ.","r":1},{"t":"سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَاللَّهُ أَكْبَرُ (ثلاثاً وثلاثين) لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.","r":33},{"t":"بسم الله الرحمن الرحيم ﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ ۞ لَمْ يَلِدْ وَلَمْ يُولَدْ ۞ وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ﴾، بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۞ مِن شَرِّ مَا خَلَقَ ۞ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۞ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۞ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾،بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۞ مَلِكِ النَّاسِ ۞ إِلَهِ النَّاسِ ۞ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۞ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۞ مِنَ الْجِنَّةِ وَ النَّاسِ﴾ بَعْدَ كُلِّ صَلاَةٍ.","r":1},{"t":"﴿اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾ عَقِبَ كلِّ صَلاَةٍ.","r":1},{"t":"لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ عَشْرَ مَرّاتٍ بَعْدَ صَلاةِ الْمَغْرِبِ وَالصُّبْحِ.","r":10},{"t":"اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً بَعْدَ السّلامِ مِنْ صَلاَةِ الفَجْرِ.","r":1}]},{"k":"sleep","n":"أذكار النوم","src":"أذكار النوم","items":[{"t":"يَجْمَعُ كَفَّيْهِ ثُمَّ يَنْفُثُ فِيهِمَا فَيَقْرَأُ فِيهِمَا:بسم الله الرحمن الرحيم ﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ ۞ لَمْ يَلِدْ وَلَمْ يُولَدْ ۞ وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ﴾. بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۞ مِن شَرِّ مَا خَلَقَ ۞ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۞ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۞ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾. بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۞ مَلِكِ النَّاسِ ۞ إِلَهِ النَّاسِ ۞ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۞ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۞ مِنَ الْجِنَّةِ وَ النَّاسِ﴾ ثُمَّ يَمْسَحُ بِهِمَا مَا اسْتَطَاعَ مِنْ جَسَدِهِ يَبْدَأُ بِهِمَا عَلَى رَأْسِهِ وَوَجْهِهِ وَمَا أَقبَلَ مِنْ جَسَدِهِ (يفعلُ ذلك ثلاثَ مرَّاتٍ).","r":3},{"t":"﴿اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْـــــــــــدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾.","r":1},{"t":"﴿آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ كُلٌّ آمَنَ بِاللَّهِ وَمَلآئِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لاَ نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ وَقَالُواْ سَمِعْنَا وَأَطَعْنَا غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ ۞ لاَ يُكَلِّفُ اللَّهُ نَفْساً إِلاَّ وُسْعَهَا لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ رَبَّنَا لاَ تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا رَبَّنَا وَلاَ تَحْمِلْ عَلَيْنَا إِصْراً كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِن قَبْلِنَا رَبَّنَا وَلاَ تُحَمِّلْنَا مَا لاَ طَاقَةَ لَنَا بِهِ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَآ أَنتَ مَوْلاَنَا فَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ﴾.","r":1},{"t":"بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِن أَمْسَكْتَ نَفْسِي فارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا، بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ.","r":1},{"t":"اللَّهُمَّ إِنَّكَ خَلَقْتَ نَفْسِي وَأَنْتَ تَوَفَّاهَا، لَكَ مَمَاتُهَا وَمَحْياهَا، إِنْ أَحْيَيْتَهَا فَاحْفَظْهَا، وَإِنْ أَمَتَّهَا فَاغْفِرْ لَهَا. اللَّهُمَّ إِنِّي أَسْأَلُكَ العَافِيَةَ.","r":1},{"t":"اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.","r":1},{"t":"بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.","r":1},{"t":"سُبْحَانَ اللَّهِ (ثلاثاً وثلاثين) وَالْحَمْدُ لِلَّهِ (ثلاثاً وثلاثين) وَاللَّهُ أَكْبَرُ (أربعاً وثلاثينَ).","r":1},{"t":"اللَّهُمَّ رَبَّ السَّمَوَاتِ السَّبْعِ وَرَبَّ الأَرْضِ، وَرَبَّ الْعَرْشِ الْعَظِيمِ، رَبَّنَا وَرَبَّ كُلِّ شَيْءٍ، فَالِقَ الْحَبِّ وَالنَّوَى، وَمُنْزِلَ التَّوْرَاةِ وَالْإِنْجِيلِ، وَالْفُرْقَانِ، أَعُوذُ بِكَ مِنْ شَرِّ كُلِّ شَيْءٍ أَنْتَ آخِذٌ بِنَاصِيَتِهِ. اللَّهُمَّ أَنْتَ الأَوَّلُ فَلَيْسَ قَبْلَكَ شَيْءٌ، وَأَنْتَ الآخِرُ فَلَيسَ بَعْدَكَ شَيْءٌ، وَأَنْتَ الظَّاهِرُ فَلَيْسَ فَوْقَكَ شَيْءٌ، وَأَنْتَ الْبَاطِنُ فَلَيْسَ دُونَكَ شَيْءٌ، اقْضِ عَنَّا الدَّيْنَ وَأَغْنِنَا مِنَ الْفَقْرِ.","r":1},{"t":"الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا، وَكَفَانَا، وَآوَانَا، فَكَمْ مِمَّنْ لاَ كَافِيَ لَهُ وَلاَ مُؤْوِيَ.","r":1},{"t":"اللَّهُمَّ عَالِمَ الغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ.","r":1},{"t":"يَقْرَأُ ﴿الم﴾ تَنْزِيلَ السَّجْدَة ِ، وَتَبَارَكَ الَّذي بِيَدِهِ الْمُلْكُ.","r":1},{"t":"اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لاَ مَلْجَأَ وَلاَ مَنْجَا مِنْكَ إِلاَّ إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ.","r":1}]}];
+const ADH_ME=[{"t":"أَعُوذُ بِاللَّهِ مِنَ الشَّيطَانِ الرَّجِيمِ ﴿اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالْأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾.","r":1},{"t":"بسم الله الرحمن الرحيم ﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ ۞ لَمْ يَلِدْ وَلَمْ يُولَدْ ۞ وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ﴾. بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۞ مِن شَرِّ مَا خَلَقَ ۞ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۞ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۞ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾. بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۞ مَلِكِ النَّاسِ ۞ إِلَهِ النَّاسِ ۞ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۞ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۞ مِنَ الْجِنَّةِ وَ النَّاسِ﴾ (ثلاثَ مرَّاتٍ).","r":3},{"t":"أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيرَ مَا بَعْدَهُ ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ. [ وإذا أمسى قال: أمسينا وأمسى الملك للَّه] [وإذا أمسى قال: رب أسألك خير ما في هذه الليلة، وخير ما بعدها، وأعوذ بك من شر ما في هذه الليلة، وشر ما بعدها.]","r":1},{"t":"اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا ، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ. [وإذا أمسى قال: اللَّهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير.]","r":1},{"t":"اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنوبَ إِلاَّ أَنْتَ.","r":1},{"t":"اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتِكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ (أربعَ مَرَّاتٍ).[ وإذا أمسى قال: اللَّهم إني أمسيت...]","r":4},{"t":"اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ. [وإذا أمسى قال: اللَّهم ما أمسى بي...]","r":1},{"t":"اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ (ثلاثَ مرَّاتٍ).","r":3},{"t":"حَسْبِيَ اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ عَلَيهِ تَوَكَّلتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ (سَبْعَ مَرّاتٍ).","r":1},{"t":"اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ: فِي دِينِي وَدُنْيَايَ وَأَهْلِي، وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَينِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي.","r":1},{"t":"اللَّهُمَّ عَالِمَ الغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطانِ وَشَرَكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ.","r":1},{"t":"بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلاَ فِي السّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ (ثلاثَ مرَّاتٍ).","r":3},{"t":"رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالْإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ صلى الله عليه وسلم نَبِيّاً (ثلاثَ مرَّاتٍ).","r":3},{"t":"يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغيثُ أَصْلِحْ لِي شَأْنِيَ كُلَّهُ وَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.","r":1},{"t":"أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُـمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذَا الْيَوْمِ:فَتْحَهُ، وَنَصْرَهُ، وَنورَهُ، وَبَرَكَتَهُ، وَهُدَاهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ. [وإذا أمسى قال: أمسينا وأمسى الملك للَّه ربّ العالمين اللَّهم إني أسألك خير هذه الليلة: فتحها، ونصرها، ونورها، وبركتها، وهداها، وأعوذ بك من شر ما فيها، وشر ما بعدها.]","r":1},{"t":"أَصْبَحْنا عَلَى فِطْرَةِ الْإِسْلاَمِ، وَعَلَى كَلِمَةِ الْإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صلى الله عليه وسلم، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشرِكِينَ. [وإذا أمسى قال: أمسينا على فطرة الإسلام...]","r":1},{"t":"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ (مائة مرَّةٍ).","r":100},{"t":"لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ (عشرَ مرَّات) ، أَوْ (مرَّةً واحدةً عندَ الكَسَلِ).","r":10},{"t":"لاَ إِلَهَ إِلاَّ اللَّهُ، وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ (مائةَ مرَّةٍ إذا أصبحَ).","r":100},{"t":"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ (ثلاثَ مرَّاتٍ إذا أصبحَ).","r":3},{"t":"اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نَافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً (إذا أصبحَ).","r":1},{"t":"أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ (مِائَةَ مَرَّةٍ فِي الْيَوْمِ).","r":100},{"t":"أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ (ثلاثَ مرَّاتٍ إذا أمسى).","r":3},{"t":"اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبَيِّنَا مُحَمَّدٍ (عشرَ مرَّاتٍ).","r":10}];
+const ADHKAR=[{k:"morning",n:"أذكار الصباح",src:"أذكار الصباح والمساء",items:ADH_ME},{k:"evening",n:"أذكار المساء",src:"أذكار الصباح والمساء",items:ADH_ME},{"k":"prayer","n":"أذكار بعد الصلاة","src":"الأذكار بعد السلام من الصلاة","items":[{"t":"أَسْتَغْفِرُ اللَّهَ (ثَلاَثَاً) اللَّهُمَّ أَنْتَ السَّلاَمُ، وَمِنْكَ السَّلاَمُ، تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالْإِكْرَامِ.","r":1},{"t":"لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ [ثلاثاً]، اللَّهُمَّ لاَ مَانِعَ لِمَا أَعْطَيْتَ، وَلاَ مُعْطِيَ لِمَا مَنَعْتَ، وَلاَ يَنْفَعُ ذَا الْجَدِّ مِنْكَ الجَدُّ.","r":1},{"t":"لَا إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ، وَلاَ نَعْبُدُ إِلاَّ إِيَّاهُ, لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لَا إِلَهَ إِلاَّ اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الكَافِرُونَ.","r":1},{"t":"سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَاللَّهُ أَكْبَرُ (ثلاثاً وثلاثين) لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.","r":33},{"t":"بسم الله الرحمن الرحيم ﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ ۞ لَمْ يَلِدْ وَلَمْ يُولَدْ ۞ وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ﴾، بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۞ مِن شَرِّ مَا خَلَقَ ۞ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۞ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۞ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾،بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۞ مَلِكِ النَّاسِ ۞ إِلَهِ النَّاسِ ۞ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۞ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۞ مِنَ الْجِنَّةِ وَ النَّاسِ﴾ بَعْدَ كُلِّ صَلاَةٍ.","r":1},{"t":"﴿اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾ عَقِبَ كلِّ صَلاَةٍ.","r":1},{"t":"لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ عَشْرَ مَرّاتٍ بَعْدَ صَلاةِ الْمَغْرِبِ وَالصُّبْحِ.","r":10},{"t":"اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً بَعْدَ السّلامِ مِنْ صَلاَةِ الفَجْرِ.","r":1}]},{"k":"sleep","n":"أذكار النوم","src":"أذكار النوم","items":[{"t":"يَجْمَعُ كَفَّيْهِ ثُمَّ يَنْفُثُ فِيهِمَا فَيَقْرَأُ فِيهِمَا:بسم الله الرحمن الرحيم ﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ ۞ لَمْ يَلِدْ وَلَمْ يُولَدْ ۞ وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ﴾. بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۞ مِن شَرِّ مَا خَلَقَ ۞ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۞ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۞ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾. بسم الله الرحمن الرحيم ﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۞ مَلِكِ النَّاسِ ۞ إِلَهِ النَّاسِ ۞ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۞ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۞ مِنَ الْجِنَّةِ وَ النَّاسِ﴾ ثُمَّ يَمْسَحُ بِهِمَا مَا اسْتَطَاعَ مِنْ جَسَدِهِ يَبْدَأُ بِهِمَا عَلَى رَأْسِهِ وَوَجْهِهِ وَمَا أَقبَلَ مِنْ جَسَدِهِ (يفعلُ ذلك ثلاثَ مرَّاتٍ).","r":3},{"t":"﴿اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْـــــــــــدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾.","r":1},{"t":"﴿آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ كُلٌّ آمَنَ بِاللَّهِ وَمَلآئِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لاَ نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ وَقَالُواْ سَمِعْنَا وَأَطَعْنَا غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ ۞ لاَ يُكَلِّفُ اللَّهُ نَفْساً إِلاَّ وُسْعَهَا لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ رَبَّنَا لاَ تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا رَبَّنَا وَلاَ تَحْمِلْ عَلَيْنَا إِصْراً كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِن قَبْلِنَا رَبَّنَا وَلاَ تُحَمِّلْنَا مَا لاَ طَاقَةَ لَنَا بِهِ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَآ أَنتَ مَوْلاَنَا فَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ﴾.","r":1},{"t":"بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِن أَمْسَكْتَ نَفْسِي فارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا، بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ.","r":1},{"t":"اللَّهُمَّ إِنَّكَ خَلَقْتَ نَفْسِي وَأَنْتَ تَوَفَّاهَا، لَكَ مَمَاتُهَا وَمَحْياهَا، إِنْ أَحْيَيْتَهَا فَاحْفَظْهَا، وَإِنْ أَمَتَّهَا فَاغْفِرْ لَهَا. اللَّهُمَّ إِنِّي أَسْأَلُكَ العَافِيَةَ.","r":1},{"t":"اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.","r":1},{"t":"بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.","r":1},{"t":"سُبْحَانَ اللَّهِ (ثلاثاً وثلاثين) وَالْحَمْدُ لِلَّهِ (ثلاثاً وثلاثين) وَاللَّهُ أَكْبَرُ (أربعاً وثلاثينَ).","r":1},{"t":"اللَّهُمَّ رَبَّ السَّمَوَاتِ السَّبْعِ وَرَبَّ الأَرْضِ، وَرَبَّ الْعَرْشِ الْعَظِيمِ، رَبَّنَا وَرَبَّ كُلِّ شَيْءٍ، فَالِقَ الْحَبِّ وَالنَّوَى، وَمُنْزِلَ التَّوْرَاةِ وَالْإِنْجِيلِ، وَالْفُرْقَانِ، أَعُوذُ بِكَ مِنْ شَرِّ كُلِّ شَيْءٍ أَنْتَ آخِذٌ بِنَاصِيَتِهِ. اللَّهُمَّ أَنْتَ الأَوَّلُ فَلَيْسَ قَبْلَكَ شَيْءٌ، وَأَنْتَ الآخِرُ فَلَيسَ بَعْدَكَ شَيْءٌ، وَأَنْتَ الظَّاهِرُ فَلَيْسَ فَوْقَكَ شَيْءٌ، وَأَنْتَ الْبَاطِنُ فَلَيْسَ دُونَكَ شَيْءٌ، اقْضِ عَنَّا الدَّيْنَ وَأَغْنِنَا مِنَ الْفَقْرِ.","r":1},{"t":"الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا، وَكَفَانَا، وَآوَانَا، فَكَمْ مِمَّنْ لاَ كَافِيَ لَهُ وَلاَ مُؤْوِيَ.","r":1},{"t":"اللَّهُمَّ عَالِمَ الغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ.","r":1},{"t":"يَقْرَأُ ﴿الم﴾ تَنْزِيلَ السَّجْدَة ِ، وَتَبَارَكَ الَّذي بِيَدِهِ الْمُلْكُ.","r":1},{"t":"اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لاَ مَلْجَأَ وَلاَ مَنْجَا مِنْكَ إِلاَّ إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ.","r":1}]}];
 
 const RECITERS = [
   {id:'ar.alafasy', name:'مشاري العفاسي', br:128, srv:'server8', slug:'afs', ay:'Alafasy_128kbps'},
@@ -734,26 +762,23 @@ function asrTime(jd, t, lat){
   return angleTime(angle, jd, t, lat, false);
 }
 function computeTimes(date, lat, lon){
-  const jd = julian(date.getFullYear(), date.getMonth() + 1, date.getDate()) - lon / (15 * 24);
-  const tz = -date.getTimezoneOffset() / 60;
+  const c = ymdIn(date, locTZ());
+  const jd = julian(c.y, c.m, c.d) - lon / (15 * 24);
   const fajr = angleTime(ANGLE_FAJR, jd, 5 / 24, lat, true);
   const rise = angleTime(0.833, jd, 6 / 24, lat, true);
   const noon = midDay(jd, 12 / 24);
   const asr = asrTime(jd, 13 / 24, lat);
   const set = angleTime(0.833, jd, 18 / 24, lat, false);
   const isha = angleTime(ANGLE_ISHA, jd, 18 / 24, lat, false);
-  const mk = h => {
-    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-    const minutes = Math.round((h + tz - lon / 15) * 60);
-    return new Date(d.getTime() + minutes * 60000);
-  };
+  const base = Date.UTC(c.y, c.m - 1, c.d);
+  const mk = h => new Date(base + Math.round((h - lon / 15) * 60) * 60000);
   return {fajr:mk(fajr), sunrise:mk(rise), dhuhr:mk(noon + 1/60), asr:mk(asr), maghrib:mk(set), isha:mk(isha)};
 }
 function timesForToday(){
   const key = new Date().toDateString() + '|' + (loc ? loc.lat.toFixed(3) : '');
   if (timesCache && timesDay === key) return timesCache;
   const now = new Date();
-  const base = loc || CAIRO;
+  const base = loc || DEFAULT_CITY;
   const t = computeTimes(now, base.lat, base.lon);
   t._tomorrowFajr = computeTimes(new Date(now.getTime() + 864e5), base.lat, base.lon).fajr;
   timesCache = t; timesDay = key;
@@ -768,10 +793,10 @@ function nextPrayer(){
   return {key: 'fajr', name: 'الفجر', at: t._tomorrowFajr};
 }
 function fmtTime(d){
-  let h = d.getHours(); const m = d.getMinutes();
-  const ap = h < 12 ? 'ص' : 'م';
+  const t = hmIn(d, locTZ());
+  let h = t.h; const ap = h < 12 ? 'ص' : 'م';
   h = h % 12; if (h === 0) h = 12;
-  return h + ':' + String(m).padStart(2, '0') + ' ' + ap;
+  return h + ':' + String(t.mi).padStart(2, '0') + ' ' + ap;
 }
 function fmtLeft(ms){
   if (ms < 0) ms = 0;
@@ -791,7 +816,7 @@ function renderPrayer(){
   $('nextLab').textContent = 'باقي على ' + np.name;
   $('nextSub').textContent = np.name + ' · ' + fmtTime(np.at);
   const ll = $('locLine');
-  if (ll) ll.textContent = loc ? ('الموقع: ' + loc.label) : 'الموقع: القاهرة (تقريبي)';
+  if (ll) ll.textContent = loc ? ('الموقع: ' + loc.label) : ('الموقع: ' + DEFAULT_CITY.n + ' (افتراضي)');
 }
 function tickPrayer(){
   const np = nextPrayer();
@@ -810,22 +835,22 @@ function startPrayerClock(){
 function initLocation(force){
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('loc') || 'null'); } catch(e){}
-  if (!force && saved && saved.lat && Date.now() - saved.ts < 30 * 864e5){
-    loc = saved; timesCache = null; renderPrayer(); return;
+  if (!force && saved && saved.lat && (saved.src === 'city' || Date.now() - saved.ts < 30 * 864e5)){
+    loc = saved; timesCache = null; renderPrayer(); syncCitySelects(); renderAdhkarTimes(); return;
   }
-  if (!navigator.geolocation){ loc = CAIRO; renderPrayer(); return; }
+  if (!navigator.geolocation){ if (!loc) loc = DEFAULT_CITY; renderPrayer(); syncCitySelects(); renderAdhkarTimes(); return; }
   const ll = $('locLine'); if (ll) ll.textContent = 'بنحدد موقعك...';
   navigator.geolocation.getCurrentPosition(
     p => {
-      loc = {lat: p.coords.latitude, lon: p.coords.longitude, label: 'موقعك الحالي', ts: Date.now()};
+      loc = {lat: p.coords.latitude, lon: p.coords.longitude, label: 'موقعك الحالي', src: 'geo', ts: Date.now()};
       try { localStorage.setItem('loc', JSON.stringify(loc)); } catch(e){}
-      timesCache = null; renderPrayer(); startQibla();
+      timesCache = null; renderPrayer(); syncCitySelects(); renderAdhkarTimes(); startQibla();
     },
     () => {
-      if (!loc) loc = CAIRO;
+      if (!loc) loc = DEFAULT_CITY;
       const ll2 = $('locLine');
-      if (ll2) ll2.textContent = 'مفيش إذن موقع — بنحسب على القاهرة';
-      timesCache = null; renderPrayer(); startQibla();
+      if (ll2) ll2.textContent = 'مفيش إذن موقع — بنحسب على ' + (loc.label || DEFAULT_CITY.n);
+      timesCache = null; renderPrayer(); syncCitySelects(); renderAdhkarTimes(); startQibla();
     },
     {enableHighAccuracy: false, timeout: 8000, maximumAge: 600000}
   );
@@ -839,7 +864,7 @@ function qiblaBearing(lat, lon){
 }
 let qiblaHeading = null, qiblaLive = false, qiblaFallbackTimer = null, qiblaBound = false;
 function startQibla(){
-  const base = loc || CAIRO;
+  const base = loc || DEFAULT_CITY;
   const b = qiblaBearing(base.lat, base.lon);
   const dEl = $('qiblaDeg'); if (dEl) dEl.textContent = 'القبلة على ' + Math.round(b) + '° من الشمال';
   const note = $('qiblaNote');
@@ -1001,10 +1026,12 @@ function leftOf(k, i){
 }
 function renderCatbar(){
   const box = $('catbar'); box.innerHTML = '';
+  const st = adhkarState();
   ADHKAR.forEach(c => {
     const b = document.createElement('button');
-    b.className = 'chip' + (c.k === adhkarCat ? ' on' : '');
-    b.textContent = c.n;
+    const nowOn = (c.k === 'morning' && st.m) || (c.k === 'evening' && st.e);
+    b.className = 'chip' + (c.k === adhkarCat ? ' on' : '') + (nowOn ? ' now' : '');
+    b.innerHTML = c.n + ((c.k === 'morning' || c.k === 'evening') ? '<span class="dot"></span>' : '');
     b.onclick = () => { adhkarCat = c.k; renderCatbar(); renderAdhkar(); };
     box.appendChild(b);
   });
@@ -1012,6 +1039,8 @@ function renderCatbar(){
 function renderAdhkar(){
   renderCatbar();
   const c = catOf(adhkarCat);
+  const nt = $('adhNote');
+  if (nt) nt.textContent = ADH_NOTE[c.k] || '';
   const box = $('adhkarList'); box.innerHTML = '';
   c.items.forEach((it, i) => {
     const div = document.createElement('div');
@@ -1091,7 +1120,7 @@ function setTab(name){
   if (name === 'prayer'){ renderPrayer(); startQibla(); }
   if (name === 'adhan'){ renderAdhanTab(); }
   if (name === 'taleem' && !document.getElementById('tlBody').children.length) renderTaleem();
-  if (name === 'adhkar' && !document.getElementById('adhkarList').children.length) renderAdhkar();
+  if (name === 'adhkar'){ renderAdhkarTimes(); if (!document.getElementById('adhkarList').children.length) renderAdhkar(); }
   window.scrollTo(0, 0);
 }
 
@@ -1122,6 +1151,8 @@ function injectManifest(){
 
 /* ---------- boot ---------- */
 function boot(){
+  try { const st0 = adhkarState(); if (st0.e && !st0.m) adhkarCat = 'evening'; } catch(e){}
+  buildCitySelects();
   fetch('https://abacus.jasoncameron.dev/hit/nourquran2026/visits')
   .then(r => r.json())
   .then(d => { const el = document.getElementById('visitCount'); if (el && d && d.value) el.textContent = 'اتفتح ' + d.value + ' مرة'; })
@@ -1131,6 +1162,7 @@ renderReciters(); renderThemes(); renderList();
   loadAdhanCfg(); injectManifest();
   initLocation(false);
   startPrayerClock();
+  startDateClock();
 }
 document.addEventListener('DOMContentLoaded', boot);
 
@@ -1260,6 +1292,225 @@ function tlTrainHtml(){
       esc(say).replace(/"/g, '&quot;') + '">🔊 اسمع الخطوة</button></div>' +
     '<div class="note">امشي خطوة خطوة لحد ما تخلص ركعة كاملة، وبعدها كرّرها تاني من غير ما تبص.</div>';
 }
+
+/* ================= التاريخ الميلادي والهجري + وقت أذكار الصباح والمساء ================= */
+/* التقويم الهجري (أم القرى) — جدول شهور محسوب جوه الملف، من غير نت ومن غير أي API */
+const HIJRI_Y0 = 1440, HIJRI_Y1 = 1501, HIJRI_ANCHOR = 17785; /* ١ محرم ١٤٤٠هـ = ١١ سبتمبر ٢٠١٨ */
+const HIJRI_HEX = '2ba5b55aad55a9a92e26e55dada6d46a5b27a4d4ad56db5a754f49e92d26a563566b5baab92b2568ba9b55aada5b4da9b52a9a536276575af26d46a95552ad4bd9ba574b69b52a9552da5d4daad96b2e95e2ac9692eaad56ad65d4ad15';
+const AR_D = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const HJ_MONTHS = ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+const CAIRO_TZ = 'Africa/Cairo';
+function arNum(x){ return String(x).replace(/[0-9]/g, function(c){ return AR_D[+c]; }); }
+function dayNum(y, m, d){ return Math.round(Date.UTC(y, m - 1, d) / 864e5); }
+function tabularHijri(jdn){
+  let l = jdn - 1948440 + 10632;
+  const n = Math.floor((l - 1) / 10631);
+  l = l - 10631 * n + 354;
+  const j = Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) + Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+  l = l - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) - Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+  const m = Math.floor((24 * l) / 709);
+  const d = l - Math.floor((709 * m) / 24);
+  return {y: 30 * n + j - 30, m: m, d: d};
+}
+function hijriFromDay(t){
+  if (t >= HIJRI_ANCHOR){
+    let year = HIJRI_Y0, day = HIJRI_ANCHOR;
+    while (year <= HIJRI_Y1){
+      const bits = parseInt(HIJRI_HEX.substr((year - HIJRI_Y0) * 3, 3), 16);
+      let len = 0;
+      for (let i = 0; i < 12; i++) len += ((bits >> i) & 1) ? 30 : 29;
+      if (t < day + len) break;
+      day += len; year++;
+    }
+    if (year <= HIJRI_Y1){
+      const bits = parseInt(HIJRI_HEX.substr((year - HIJRI_Y0) * 3, 3), 16);
+      let month = 1;
+      for (;;){
+        const len = ((bits >> (month - 1)) & 1) ? 30 : 29;
+        if (t < day + len) break;
+        day += len; month++;
+      }
+      return {y: year, m: month, d: t - day + 1};
+    }
+  }
+  return tabularHijri(t + 2440588); /* احتياطي بره مدى الجدول */
+}
+function cairoYMD(ts){
+  const d = new Date(ts == null ? Date.now() : ts);
+  const p = new Intl.DateTimeFormat('en-GB', {year:'numeric', month:'2-digit', day:'2-digit', timeZone:CAIRO_TZ}).formatToParts(d);
+  const o = {}; p.forEach(function(x){ if (x.type !== 'literal') o[x.type] = x.value; });
+  return {y: +o.year, m: +o.month, d: +o.day};
+}
+function arTime(ts){
+  const t = hmIn(ts, locTZ());
+  let h = t.h % 12; if (h === 0) h = 12;
+  return arNum(h) + ':' + arNum(String(t.mi).padStart(2, '0')) + ' ' + (t.h < 12 ? 'ص' : 'م');
+}
+function gregText(c){ return arNum(c.d) + ' ' + AR_MONTHS[c.m - 1] + ' ' + arNum(c.y); }
+function hijriText(h){ return arNum(h.d) + ' ' + HJ_MONTHS[h.m - 1] + ' ' + arNum(h.y) + 'هـ'; }
+function arHours(h){
+  if (h === 1) return 'ساعة';
+  if (h === 2) return 'ساعتين';
+  return arNum(h) + ' ساعات';
+}
+function arMins(m){
+  if (m === 1) return 'دقيقة';
+  if (m === 2) return 'دقيقتين';
+  if (m >= 3 && m <= 10) return arNum(m) + ' دقايق';
+  return arNum(m) + ' دقيقة';
+}
+function leftText(ms){
+  if (ms < 0) ms = 0;
+  const m = Math.round(ms / 60000), h = Math.floor(m / 60), mi = m % 60;
+  if (h && mi) return arHours(h) + ' و' + arMins(mi);
+  if (h) return arHours(h);
+  return arMins(mi);
+}
+
+/* المدن — الافتراضي بشتيل (الجيزة) */
+const CITIES = [
+  {k:'bashtil', n:'بشتيل (الجيزة)', lat:30.0856171, lon:31.1819895},
+  {k:'giza', n:'الجيزة', lat:30.0130557, lon:31.2088526},
+  {k:'cairo', n:'القاهرة', lat:30.0444196, lon:31.2357116},
+  {k:'alex', n:'الإسكندرية', lat:31.2000924, lon:29.9187387},
+  {k:'tanta', n:'طنطا', lat:30.7865086, lon:31.0003757},
+  {k:'mansoura', n:'المنصورة', lat:31.0409483, lon:31.3784704},
+  {k:'shebin', n:'شبين الكوم', lat:30.550334, lon:31.0106341},
+  {k:'zagazig', n:'الزقازيق', lat:30.5765383, lon:31.5040656},
+  {k:'dumyat', n:'دمياط', lat:31.4175388, lon:31.8144434},
+  {k:'portsaid', n:'بورسعيد', lat:31.2652893, lon:32.3018661},
+  {k:'ismailia', n:'الإسماعيلية', lat:30.5964923, lon:32.2714587},
+  {k:'minya', n:'المنيا', lat:28.0870967, lon:30.7618397},
+  {k:'asyut', n:'أسيوط', lat:27.1783117, lon:31.1859257},
+  {k:'sohag', n:'سوهاج', lat:26.5590737, lon:31.6956705},
+  {k:'luxor', n:'الأقصر', lat:25.6872431, lon:32.6396357},
+  {k:'aswan', n:'أسوان', lat:24.088938, lon:32.8998293},
+  {k:'hurghada', n:'الغردقة', lat:27.2578957, lon:33.8116067}
+];
+CITIES.forEach(function(c){ c.label = c.n; });
+const DEFAULT_CITY = CITIES[0];
+
+/* التوقيت اللي بنعرض بيه: مدن مصر بتوقيت مصر، والـGPS بتوقيت الجهاز */
+function locTZ(){ return (loc && loc.src === 'geo') ? (Intl.DateTimeFormat().resolvedOptions().timeZone || CAIRO_TZ) : CAIRO_TZ; }
+function ymdIn(ts, tz){
+  const p = new Intl.DateTimeFormat('en-GB', {year:'numeric', month:'2-digit', day:'2-digit', timeZone: tz}).formatToParts(new Date(ts));
+  const o = {}; p.forEach(function(x){ if (x.type !== 'literal') o[x.type] = x.value; });
+  return {y: +o.year, m: +o.month, d: +o.day};
+}
+function hmIn(ts, tz){
+  const p = new Intl.DateTimeFormat('en-GB', {hour:'2-digit', minute:'2-digit', hourCycle:'h23', timeZone: tz}).formatToParts(new Date(ts));
+  const o = {}; p.forEach(function(x){ if (x.type !== 'literal') o[x.type] = x.value; });
+  return {h: +o.hour, mi: +o.minute};
+}
+
+/* مواقيت الشمس كتوقيت عالمي (UTC) — مستقلة عن ساعة الجهاز */
+function solarUTC(y, m, d, lat, lon){
+  const jd = julian(y, m, d) - lon / (15 * 24);
+  const fajr = angleTime(ANGLE_FAJR, jd, 5 / 24, lat, true);
+  const rise = angleTime(0.833, jd, 6 / 24, lat, true);
+  const noon = midDay(jd, 12 / 24);
+  const asr = asrTime(jd, 13 / 24, lat);
+  const set = angleTime(0.833, jd, 18 / 24, lat, false);
+  const isha = angleTime(ANGLE_ISHA, jd, 18 / 24, lat, false);
+  const base = Date.UTC(y, m - 1, d);
+  const mk = function(h){ return new Date(base + Math.round((h - lon / 15) * 60) * 60000); };
+  return {fajr: mk(fajr), sunrise: mk(rise), dhuhr: mk(noon + 1 / 60), asr: mk(asr), maghrib: mk(set), isha: mk(isha)};
+}
+function adhkarState(){
+  const c = cairoYMD();
+  const base = loc || DEFAULT_CITY;
+  const t = solarUTC(c.y, c.m, c.d, base.lat, base.lon);
+  const now = Date.now();
+  return {t: t, now: now, m: now >= +t.fajr && now < +t.sunrise, e: now >= +t.asr && now < +t.maghrib};
+}
+function renderAdhkarTimes(){
+  const a = $('atMorn'), b = $('atEve'), n = $('atNow');
+  if (!a || !b) return;
+  const st = adhkarState(), t = st.t;
+  const tzEl = $('atTz');
+  if (tzEl) tzEl.textContent = locTZ() === CAIRO_TZ ? 'المواقيت بتوقيت مصر (Africa/Cairo)' : 'المواقيت بتوقيت جهازك';
+  a.textContent = 'من الفجر ' + arTime(t.fajr) + ' لحد الشروق ' + arTime(t.sunrise);
+  b.textContent = 'من العصر ' + arTime(t.asr) + ' لحد المغرب ' + arTime(t.maghrib);
+  if (!n) return;
+  if (st.m){
+    n.innerHTML = '<b>دلوقتي وقت أذكار الصباح</b> — فاضل ' + leftText(+t.sunrise - st.now) + ' على الشروق';
+  } else if (st.e){
+    n.innerHTML = '<b>دلوقتي وقت أذكار المساء</b> — فاضل ' + leftText(+t.maghrib - st.now) + ' على المغرب';
+  } else if (st.now < +t.fajr){
+    n.innerHTML = 'أقرب وقت: <b>أذكار الصباح</b> — تبدأ ' + arTime(t.fajr);
+  } else if (st.now >= +t.maghrib){
+    const c2 = cairoYMD(st.now + 864e5);
+    const bs = loc || DEFAULT_CITY;
+    const tm = solarUTC(c2.y, c2.m, c2.d, bs.lat, bs.lon);
+    n.innerHTML = 'أقرب وقت: <b>أذكار الصباح</b> — تبدأ بكرة ' + arTime(tm.fajr);
+  } else {
+    n.innerHTML = 'أقرب وقت: <b>أذكار المساء</b> — تبدأ ' + arTime(t.asr);
+  }
+}
+
+/* التاريخ في الهيدر */
+let dateKey = '';
+function updateDate(){
+  const g = $('hdateG'), h = $('hdateH');
+  if (!g || !h) return;
+  const c = cairoYMD();
+  const k = c.y + '-' + c.m + '-' + c.d;
+  if (k === dateKey) return;
+  dateKey = k;
+  g.textContent = gregText(c);
+  const hj = hijriFromDay(dayNum(c.y, c.m, c.d));
+  h.textContent = hj ? hijriText(hj) : '';
+  timesCache = null;
+  renderAdhkarTimes();
+  if (tab === 'prayer' && document.getElementById('ptimes')) renderPrayer();
+}
+function startDateClock(){
+  updateDate();
+  setInterval(function(){ updateDate(); renderAdhkarTimes(); }, 30000);
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) return;
+    dateKey = ''; updateDate(); renderAdhkarTimes();
+    if (tab === 'prayer') renderPrayer();
+  });
+}
+
+/* اختيار المدينة */
+function cityKeyOf(l){
+  if (!l) return DEFAULT_CITY.k;
+  if (l.src === 'geo') return 'geo';
+  const c = CITIES.find(function(x){ return Math.abs(x.lat - l.lat) < 0.02 && Math.abs(x.lon - l.lon) < 0.02; });
+  return c ? c.k : 'geo';
+}
+function syncCitySelects(){
+  const key = cityKeyOf(loc);
+  document.querySelectorAll('[data-city]').forEach(function(s){ if (s.value !== key) s.value = key; });
+}
+function buildCitySelects(){
+  const html = CITIES.map(function(c){ return '<option value="' + c.k + '">' + c.n + '</option>'; }).join('') +
+    '<option value="geo">موقعي الحالي (GPS)</option>';
+  document.querySelectorAll('[data-city]').forEach(function(s){ s.innerHTML = html; });
+  syncCitySelects();
+}
+function setCity(k){
+  if (k === 'geo'){ initLocation(true); return; }
+  const c = CITIES.find(function(x){ return x.k === k; }) || DEFAULT_CITY;
+  loc = {lat: c.lat, lon: c.lon, label: c.n, src: 'city', ts: Date.now()};
+  try { localStorage.setItem('loc', JSON.stringify(loc)); } catch(e){}
+  timesCache = null;
+  syncCitySelects();
+  renderPrayer();
+  renderAdhkarTimes();
+  startQibla();
+}
+
+/* ---------- ملاحظات كل قسم أذكار ---------- */
+const ADH_NOTE = {
+  morning: 'أذكار الصباح — من الفجر لحد الشروق. اللي بين قوسين [...] هو اللي تقوله في المساء.',
+  evening: 'أذكار المساء — من العصر لحد المغرب. ابدأ بـ«أمسينا» بدل «أصبحنا» زي ما هو مكتوب بين الأقواس [...].',
+  prayer: 'أذكار بعد الصلاة — بعد كل صلاة مكتوبة.',
+  sleep: 'أذكار النوم — قبل ما تنام.'
+};
 
 </script>
 </body>
