@@ -23,12 +23,11 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-grad
 #splash h1{color:var(--gold2);font-size:34px;margin:0;letter-spacing:1px}
 #splash p{color:var(--muted);margin:10px 0 30px;font-size:15px}
 #splash button{background:linear-gradient(135deg,#e8c169,#c99b3f);color:#2a1c00;border:none;border-radius:30px;padding:15px 44px;font-size:19px;font-family:inherit;font-weight:800;box-shadow:0 10px 26px rgba(201,155,63,.35);cursor:pointer}
-header{position:relative;color:#fff;padding:0;border-radius:0 0 26px 26px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.45)}
-header .hbg{position:absolute;inset:0;background-size:cover;background-position:center 40%;opacity:.75}
-header .hveil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,16,13,.42),rgba(6,16,13,.9) 80%)}
-header .hinner{position:relative;padding:22px 16px 18px;text-align:center}
-header h1{margin:0;font-size:23px;letter-spacing:.5px;color:var(--gold2);font-weight:700;text-shadow:0 2px 12px rgba(0,0,0,.6)}
-header .sub{font-size:12.5px;color:#c8d8d2;margin-top:6px;opacity:.9}
+header{position:relative;color:#fff;padding:0;border-radius:0 0 26px 26px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.45);min-height:210px;background:#06100d}
+header .hveil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,16,13,.36) 0%,rgba(6,16,13,.22) 38%,rgba(6,16,13,.88) 100%)}
+header .hinner{position:relative;padding:24px 16px 74px;text-align:center}
+header h1{margin:0;font-size:23px;letter-spacing:.5px;color:var(--gold2);font-weight:700;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+header .sub{font-size:12.5px;color:#dce8e4;margin-top:6px;opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.7)}
 .wrap{padding:14px;max-width:640px;margin:0 auto}
 .hero{position:relative;border-radius:22px;overflow:hidden;margin:4px 0 14px;border:1px solid var(--line);min-height:104px;display:flex;align-items:flex-end}
 .hero .hbg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.62}
@@ -95,7 +94,7 @@ select{font-family:inherit;font-size:15px;padding:7px 10px;border-radius:10px;bo
 .loading{text-align:center;padding:40px;color:var(--muted);font-size:16px}
 .note{text-align:center;font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.7}
 /* ---- التاريخ الميلادي والهجري ---- */
-header .hdate{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;background:rgba(217,180,91,.10);border:1px solid var(--line);border-radius:22px;padding:7px 14px;font-size:12.5px;color:#e7dcc2;font-weight:700;line-height:1.5;max-width:100%}
+header .hdate{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;background:rgba(6,16,13,.45);border:1px solid rgba(217,180,91,.42);border-radius:22px;padding:7px 14px;font-size:12.5px;color:#f0e6cc;font-weight:700;line-height:1.5;max-width:100%;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 18px rgba(0,0,0,.28)}
 header .hdate .hsep{color:var(--gold);opacity:.7}
 header .hdate .hj{color:var(--gold2)}
 /* ---- وقت أذكار الصباح والمساء ---- */
@@ -111,6 +110,20 @@ header .hdate .hj{color:var(--gold2)}
 .chip.now{border-color:rgba(217,180,91,.75);box-shadow:0 0 0 1px rgba(217,180,91,.25) inset}
 .chip.now .dot{background:#7ff0c4;box-shadow:0 0 8px #35d39f}
 .chip.on .dot{background:#2a1c00;box-shadow:none}
+/* ---- مشهد السما (بيتغير مع وقت الصلاة) ---- */
+header .sky{position:absolute;inset:0;overflow:hidden}
+header .sky-l{position:absolute;inset:0;opacity:1;transition:opacity 1.6s ease}
+header .sky-stars{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease}
+header .sky-stars i{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.85)}
+header .sky-orb{position:absolute;left:70%;top:30%;width:56px;height:56px;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 50% 50%,#fff 0%,var(--oc,#fff) 26%,var(--oe,#fff) 58%,rgba(255,235,170,0) 78%);
+  box-shadow:0 0 26px 6px var(--og,rgba(255,240,200,.4)),0 0 92px 30px var(--og2,rgba(255,240,200,.18));
+  transition:left 1.6s ease,top 1.6s ease,width 1.6s ease,height 1.6s ease,opacity 1.6s ease}
+header .sky-orb.moon{background:radial-gradient(circle at 68% 32%,transparent 0 43%,var(--oc,#f3f5f1) 44%);box-shadow:0 0 18px 3px var(--og,rgba(190,215,255,.3)),0 0 52px 14px var(--og,rgba(190,215,255,.3))}
+header .skyline{position:absolute;left:0;right:0;bottom:0;width:100%;height:66px;display:block;pointer-events:none}
+header[data-sky="duha"] .hveil,header[data-sky="dhuhr"] .hveil{background:linear-gradient(180deg,rgba(6,16,13,.18) 0%,rgba(6,16,13,.12) 40%,rgba(6,16,13,.86) 100%)}
+header[data-sky="asr"] .hveil{background:linear-gradient(180deg,rgba(6,16,13,.24) 0%,rgba(6,16,13,.18) 40%,rgba(6,16,13,.86) 100%)}
+header[data-sky="fajr"] .hveil{background:linear-gradient(180deg,rgba(6,16,13,.26) 0%,rgba(6,16,13,.20) 40%,rgba(6,16,13,.86) 100%)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px}
 .card h3{margin:0 0 4px;font-size:16px;color:var(--gold2)}
 .card p.sm{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
@@ -211,9 +224,42 @@ header .hdate .hj{color:var(--gold2)}
   <button onclick="document.getElementById('splash').classList.add('gone')">ابدأ</button>
 </div>
 
-<header>
-  <div class="hbg ph0" id="hdrBg"></div>
+<header id="hdr" data-sky="isha">
+  <div class="sky">
+    <div class="sky-l" id="skyL0"></div>
+    <div class="sky-l" id="skyL1" style="opacity:0"></div>
+    <div class="sky-stars" id="skyStars"></div>
+  </div>
   <div class="hveil"></div>
+  <div class="sky-orb" id="skyOrb"></div>
+  <svg class="skyline" viewBox="0 0 420 74" preserveAspectRatio="none" aria-hidden="true"><g fill="#06100d">
+    <rect x="0" y="66" width="8" height="8"/>
+    <rect x="4" y="54" width="44" height="20"/>
+    <path d="M4 54 a22 15 0 0 1 44 0 z"/>
+    <circle cx="26" cy="36" r="2"/>
+    <rect x="52" y="38" width="6" height="36"/>
+    <path d="M52 38 a3 3 0 0 1 6 0 z"/>
+    <circle cx="55" cy="33.5" r="2.2"/>
+    <rect x="100" y="42" width="6" height="32"/>
+    <path d="M100 42 a3 3 0 0 1 6 0 z"/>
+    <circle cx="103" cy="37.5" r="2.2"/>
+    <rect x="118" y="56" width="116" height="18"/>
+    <path d="M118 56 a58 40 0 0 1 116 0 z"/>
+    <path d="M126 56 a9 7 0 0 1 18 0 z"/>
+    <path d="M208 56 a9 7 0 0 1 18 0 z"/>
+    <rect x="174" y="11" width="3" height="7"/>
+    <circle cx="175.5" cy="8" r="2.6"/>
+    <rect x="246" y="42" width="6" height="32"/>
+    <path d="M246 42 a3 3 0 0 1 6 0 z"/>
+    <circle cx="249" cy="37.5" r="2.2"/>
+    <rect x="286" y="58" width="52" height="16"/>
+    <path d="M286 58 a26 17 0 0 1 52 0 z"/>
+    <circle cx="312" cy="38" r="2"/>
+    <rect x="344" y="46" width="5" height="28"/>
+    <path d="M344 46 a2.5 2.5 0 0 1 5 0 z"/>
+    <rect x="352" y="66" width="30" height="8"/>
+    <rect x="384" y="62" width="36" height="12"/>
+  </g></svg>
   <div class="hinner"><h1>نور القرآن</h1><div class="sub">استمع · احفظ · سبّح · صلّ</div><div class="hdate" id="hdate"><span id="hdateG">—</span><span class="hsep">·</span><span class="hj" id="hdateH">—</span></div></div>
 </header>
 
@@ -1163,6 +1209,7 @@ renderReciters(); renderThemes(); renderList();
   initLocation(false);
   startPrayerClock();
   startDateClock();
+  startSky();
 }
 document.addEventListener('DOMContentLoaded', boot);
 
@@ -1463,14 +1510,15 @@ function updateDate(){
   h.textContent = hj ? hijriText(hj) : '';
   timesCache = null;
   renderAdhkarTimes();
+  if (typeof updateSky === 'function') updateSky();
   if (tab === 'prayer' && document.getElementById('ptimes')) renderPrayer();
 }
 function startDateClock(){
   updateDate();
-  setInterval(function(){ updateDate(); renderAdhkarTimes(); }, 30000);
+  setInterval(function(){ updateDate(); renderAdhkarTimes(); if (typeof updateSky === 'function') updateSky(); }, 30000);
   document.addEventListener('visibilitychange', function(){
     if (document.hidden) return;
-    dateKey = ''; updateDate(); renderAdhkarTimes();
+    dateKey = ''; updateDate(); renderAdhkarTimes(); if (typeof updateSky === 'function') updateSky();
     if (tab === 'prayer') renderPrayer();
   });
 }
@@ -1501,6 +1549,7 @@ function setCity(k){
   syncCitySelects();
   renderPrayer();
   renderAdhkarTimes();
+  if (typeof updateSky === 'function') updateSky();
   startQibla();
 }
 
@@ -1511,6 +1560,101 @@ const ADH_NOTE = {
   prayer: 'أذكار بعد الصلاة — بعد كل صلاة مكتوبة.',
   sleep: 'أذكار النوم — قبل ما تنام.'
 };
+
+/* ================= مشهد السما اللي بيتغير مع وقت الصلاة ================= */
+const SKY_PHASES = {
+  fajr:    {n:'الفجر',  top:'#24486e', g:'linear-gradient(180deg,#24486e 0%,#5b87ab 34%,#a8c6da 66%,#e4edf2 100%)',
+            ox:'87%', oy:'78%', os:'40px', oc:'#f6fafc', oe:'#dfeaf2', og:'rgba(210,230,245,.45)', og2:'rgba(200,225,245,.20)', moon:false, stars:0.30},
+  sunrise: {n:'الشروق', top:'#122a46', g:'linear-gradient(180deg,#122a46 0%,#4a5178 28%,#c9703f 66%,#f2b25c 88%,#ffdca8 100%)',
+            ox:'86%', oy:'72%', os:'54px', oc:'#fff4d2', oe:'#ffb545', og:'rgba(255,168,70,.70)', og2:'rgba(255,160,70,.34)', moon:false, stars:0},
+  duha:    {n:'الضحى',  top:'#17588c', g:'linear-gradient(180deg,#17588c 0%,#3d8cc4 46%,#8dc2e2 80%,#dceef7 100%)',
+            ox:'87%', oy:'40%', os:'46px', oc:'#fffbeb', oe:'#ffd977', og:'rgba(255,214,110,.62)', og2:'rgba(255,214,120,.30)', moon:false, stars:0},
+  dhuhr:   {n:'الظهر',  top:'#2b7fb8', g:'linear-gradient(180deg,#2b7fb8 0%,#63aede 46%,#a8d6ee 78%,#eaf7fd 100%)',
+            ox:'88%', oy:'24%', os:'62px', oc:'#fff8dd', oe:'#ffd050', og:'rgba(255,200,70,.90)', og2:'rgba(255,192,58,.42)', moon:false, stars:0},
+  asr:     {n:'العصر',  top:'#2a587b', g:'linear-gradient(180deg,#2a587b 0%,#6b8e9f 44%,#c8a878 78%,#eedcb6 100%)',
+            ox:'88%', oy:'52%', os:'48px', oc:'#fff3d2', oe:'#ffc46b', og:'rgba(255,190,110,.60)', og2:'rgba(255,185,110,.28)', moon:false, stars:0},
+  maghrib: {n:'المغرب', top:'#2a1230', g:'linear-gradient(180deg,#2a1230 0%,#7a2f3a 32%,#c2542e 64%,#ef8b3c 86%,#ffc76f 100%)',
+            ox:'85%', oy:'70%', os:'64px', oc:'#fff0c8', oe:'#ff9a3c', og:'rgba(255,120,50,.75)', og2:'rgba(255,110,50,.38)', moon:false, stars:0.10},
+  isha:    {n:'العشاء', top:'#02060c', g:'linear-gradient(180deg,#02060c 0%,#071426 44%,#0e2236 80%,#16324a 100%)',
+            ox:'86%', oy:'30%', os:'38px', oc:'#f3f5f1', oe:'#e6ecea', og:'rgba(190,215,255,.30)', og2:'rgba(190,215,255,.14)', moon:true, stars:1}
+};
+let skyPhase = '', skyLayer = 0, skyTimer = null;
+
+/* المرحلة الحالية من نفس مواقيت الصلاة المحسوبة في الملف */
+function skyNow(){
+  const c = cairoYMD();
+  const b = loc || DEFAULT_CITY;
+  const t = solarUTC(c.y, c.m, c.d, b.lat, b.lon);
+  const now = Date.now();
+  const F = +t.fajr, R = +t.sunrise, D = +t.dhuhr, A = +t.asr, M = +t.maghrib, I = +t.isha;
+  const R2 = R + 45 * 60000;
+  if (now < F) return {k: 'isha', next: F};
+  if (now < R) return {k: 'fajr', next: R};
+  if (now < R2) return {k: 'sunrise', next: R2};
+  if (now < D) return {k: 'duha', next: D};
+  if (now < A) return {k: 'dhuhr', next: A};
+  if (now < M) return {k: 'asr', next: M};
+  if (now < I) return {k: 'maghrib', next: I};
+  return {k: 'isha', next: F + 864e5};
+}
+function buildStars(){
+  const box = $('skyStars');
+  if (!box || box.children.length) return;
+  let h = '';
+  for (let i = 0; i < 46; i++){
+    const x = (i * 37 + 13) % 100, y = (i * 53 + 7) % 60;
+    const s = (i % 4 === 0) ? 2 : 1.4;
+    const o = (0.35 + ((i * 17) % 60) / 100).toFixed(2);
+    h += '<i style="left:' + x + '%;top:' + y + '%;width:' + s + 'px;height:' + s + 'px;opacity:' + o + '"></i>';
+  }
+  box.innerHTML = h;
+}
+function applySky(k){
+  const p = SKY_PHASES[k];
+  if (!p) return;
+  const hdr = $('hdr');
+  if (!hdr) return;
+  hdr.setAttribute('data-sky', k);
+  const l0 = $('skyL0'), l1 = $('skyL1');
+  if (l0 && l1){
+    const show = skyLayer === 0 ? l1 : l0;
+    const hide = skyLayer === 0 ? l0 : l1;
+    show.style.background = p.g;
+    show.style.opacity = 1;
+    hide.style.opacity = 0;
+    skyLayer = 1 - skyLayer;
+  }
+  const orb = $('skyOrb');
+  if (orb){
+    orb.style.left = p.ox;
+    orb.style.top = p.oy;
+    orb.style.width = p.os;
+    orb.style.height = p.os;
+    orb.style.setProperty('--oc', p.oc);
+    orb.style.setProperty('--oe', p.oe);
+    orb.style.setProperty('--og', p.og);
+    orb.style.setProperty('--og2', p.og2);
+    orb.style.opacity = (k === 'fajr') ? '0.55' : '1';
+    orb.classList.toggle('moon', !!p.moon);
+  }
+  const st = $('skyStars');
+  if (st) st.style.opacity = p.stars;
+  const mt = document.querySelector('meta[name="theme-color"]');
+  if (mt) mt.setAttribute('content', p.top);
+  skyPhase = k;
+}
+function updateSky(){
+  const s = skyNow();
+  if (s.k !== skyPhase) applySky(s.k);
+  clearTimeout(skyTimer);
+  const ms = Math.max(5000, Math.min(s.next - Date.now() + 1000, 4 * 3600e3));
+  skyTimer = setTimeout(updateSky, ms);
+}
+function startSky(){
+  buildStars();
+  skyPhase = '';
+  updateSky();
+}
 
 </script>
 </body>
