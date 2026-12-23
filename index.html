@@ -139,6 +139,23 @@ select{font-family:inherit;font-size:15px;padding:7px 10px;border-radius:10px;bo
 #quiz .qz-correct{font-size:17px;line-height:2.05;color:#f3ece0}
 #quiz .qz-ay{border-top:1px solid rgba(217,180,91,.14);padding-top:9px;margin-top:9px}
 #quiz .qz-ay-h{display:flex;justify-content:space-between;font-size:13px;color:var(--gold2);margin-bottom:6px}
+#show{position:fixed;inset:0;z-index:97;background:radial-gradient(120% 80% at 50% 0%,#0b2036 0%,#06100d 62%,#03080a 100%);overflow:hidden;display:flex;flex-direction:column}
+#show.hidden{display:none}
+#showStars{position:absolute;inset:0;width:100%;height:100%;display:block}
+#show .sh-top{position:relative;display:flex;justify-content:space-between;align-items:center;padding:16px 18px 6px;color:#bcd3cc;font-size:13px}
+#show .sh-top b{color:var(--gold2);font-size:15px;font-weight:800}
+#show .sh-tools{display:flex;align-items:center;gap:8px;font-size:12px;color:#bcd3cc}
+#show .sh-tools button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(217,180,91,.3);background:rgba(6,16,13,.45);color:var(--gold2);font-size:13px;font-family:inherit;cursor:pointer;line-height:1}
+#show .sh-mid{position:relative;flex:1;display:flex;align-items:center;justify-content:center;padding:0 24px}
+#show .sh-ayah{color:#fdf8e8;font-size:clamp(24px,7vw,37px);line-height:2.15;text-align:center;text-shadow:0 0 16px rgba(244,226,173,.42),0 0 44px rgba(217,180,91,.22);will-change:opacity,transform}
+#show .sh-burst{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+#show .sh-burst i{position:absolute;left:0;top:0;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#f4e2ad;box-shadow:0 0 8px rgba(244,226,173,.9);display:block}
+#show .sh-bottom{position:relative;padding:10px 20px calc(18px + env(safe-area-inset-bottom))}
+#show .sh-bar{height:4px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:14px}
+#show .sh-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#c99b3f,#f4e2ad);transition:width .3s}
+#show .sh-btns{display:flex;gap:10px;justify-content:center}
+#show .sh-btns button{border:1px solid rgba(217,180,91,.35);background:rgba(217,180,91,.12);color:var(--gold2);border-radius:14px;padding:11px 20px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}
+#show .sh-btns .sh-exit{background:rgba(255,255,255,.06);color:#cfe3dd;border-color:rgba(255,255,255,.14)}
 #quiz .qz-stats{font-size:12.5px;color:var(--muted);text-align:center;margin-top:6px;line-height:1.8}
 .adh-audio{background:linear-gradient(160deg,#0e2620,#0a1c17);border:1px solid var(--line);border-radius:20px;padding:14px;margin:2px 0 14px}
 .adh-audio .aa-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
@@ -357,6 +374,7 @@ function splashAudioTap(){
     <button class="back" onclick="goHome()">→ رجوع</button>
     <div class="btns" style="margin-bottom:10px">
       <button class="act b1" id="fullBtn" onclick="toggleFull()">▶ السورة كاملة من غير تقطيع</button>
+      <button class="act b3" id="showBtn" onclick="openShow()">✨ عرض بالنجوم</button>
     </div>
     <div class="ayahbox"><div class="ayah" id="ayahText"></div></div>
     <div class="counter" id="counter"></div>
@@ -492,6 +510,21 @@ function splashAudioTap(){
 <audio id="player" preload="auto"></audio>
 <audio id="radioAudio" preload="none"></audio>
 <audio id="adhanAudio" preload="none"></audio>
+<div id="show" class="hidden">
+  <canvas id="showStars"></canvas>
+  <div class="sh-top"><b id="shSurah">—</b><span class="sh-tools"><span id="shSceneName">—</span><button onclick="showNextScene()" title="غيّر المشهد">🎬</button><button id="shMotionBtn" onclick="showToggleMotion()" title="تشغيل/إيقاف الحركة">⏸</button><span id="shNum">—</span></span></div>
+  <div class="sh-mid">
+    <div class="sh-burst" id="shBurst"></div>
+    <div class="sh-ayah" id="shAyah"></div>
+  </div>
+  <div class="sh-bottom">
+    <div class="sh-bar"><i id="shFill"></i></div>
+    <div class="sh-btns">
+      <button id="shPlay" onclick="showTogglePlay()">▶ تشغيل</button>
+      <button class="sh-exit" onclick="closeShow()">✕ خروج</button>
+    </div>
+  </div>
+</div>
 <div id="quiz" class="hidden">
   <div class="qz-top"><b>اكتب من حفظك</b><button class="qz-x" onclick="closeQuiz()">✕</button></div>
   <div class="qz-card">
@@ -691,7 +724,7 @@ async function openSurah(n){
     const r = await fetch('https://api.alquran.cloud/v1/surah/' + n + '/quran-simple');
     const d = await r.json();
     let t = d.data.ayahs.map(a => a.text.replace(/\ufeff/g,'').trim());
-    const p = d.data.ayahs.map(a => a.number);
+    const p = d.data.ayahs.map(a => a.numberInSurah || a.number);
     if (n !== 1) t[0] = stripBis(t[0]);
     cache[n] = {t, p}; ayahs = t; numbers = p;
     show('read'); draw();
@@ -700,6 +733,7 @@ async function openSurah(n){
   }
 }
 function draw(){
+  try { if (showMode) showDraw(); } catch(e){}
   $('ayahText').textContent = ayahs[idx];
   $('counter').textContent = NAMES[cur-1] + ' · آية ' + (idx+1) + ' من ' + ayahs.length;
   $('ayahText').classList.remove('playing');
@@ -1825,6 +1859,372 @@ function qzRenderStats(){
   } catch(e){ el.textContent = ''; }
 }
 document.addEventListener('DOMContentLoaded', () => { qzRenderStats(); });
+
+
+
+/* ================= وضع العرض: مشاهد مرسومة بالكود ================= */
+const SH_SCENES = [
+  {k: 'space',  n: 'فضاء'},
+  {k: 'night',  n: 'ليل وطبيعة'},
+  {k: 'sunset', n: 'غروب'},
+  {k: 'aurora', n: 'شفق'}
+];
+let shSceneIdx = 0;
+try { shSceneIdx = parseInt(localStorage.getItem('shScene') || '0', 10) || 0; } catch(e){ shSceneIdx = 0; }
+if (shSceneIdx < 0 || shSceneIdx >= SH_SCENES.length) shSceneIdx = 0;
+let shMotion = true;
+try { shMotion = localStorage.getItem('shMotion') !== '0'; } catch(e){}
+let showMode = false, shRaf = 0, shCtx = null, shW = 0, shH = 0, shLastIdx = -1;
+let shStatic = null, shParts = [], shMeteor = null, shMeteorAt = 0, shClouds = [];
+let shFrames = 0, shFpsT0 = 0, shFps = 0, shLastT = 0;
+
+function shScene(){ return SH_SCENES[shSceneIdx]; }
+
+function shRoundRect(g, x, y, w, h, r){
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+/* ---------- شجرة نخيل silhouette ---------- */
+function shPalm(g, x, baseY, h, lean){
+  const topX = x + lean * h * 0.16, topY = baseY - h;
+  g.beginPath();
+  g.moveTo(x - h * 0.032, baseY);
+  g.quadraticCurveTo(x + lean * h * 0.04, baseY - h * 0.55, topX - h * 0.022, topY);
+  g.lineTo(topX + h * 0.022, topY);
+  g.quadraticCurveTo(x + lean * h * 0.09, baseY - h * 0.5, x + h * 0.032, baseY);
+  g.closePath();
+  g.fill();
+  const fronds = 7;
+  for (let i = 0; i < fronds; i++){
+    const a = (-Math.PI * 0.92) + (Math.PI * 0.84) * (i / (fronds - 1));
+    const len = h * (0.42 + (i % 2 ? 0.08 : 0.16));
+    const ex = topX + Math.cos(a) * len * (lean >= 0 ? 1 : 1);
+    const ey = topY + Math.sin(a) * len * 0.75 + h * 0.06;
+    g.beginPath();
+    g.moveTo(topX, topY);
+    g.quadraticCurveTo(topX + Math.cos(a) * len * 0.55, topY + Math.sin(a) * len * 0.35, ex, ey);
+    g.lineWidth = Math.max(1.6, h * 0.03);
+    g.stroke();
+  }
+}
+
+/* ---------- شجرة عادية (مثلثة متعرجة) ---------- */
+function shTree(g, x, baseY, h, w){
+  g.beginPath();
+  g.moveTo(x, baseY - h);
+  g.lineTo(x + w * 0.34, baseY - h * 0.55);
+  g.lineTo(x + w * 0.16, baseY - h * 0.55);
+  g.lineTo(x + w * 0.5, baseY - h * 0.16);
+  g.lineTo(x - w * 0.5, baseY - h * 0.16);
+  g.lineTo(x - w * 0.16, baseY - h * 0.55);
+  g.lineTo(x - w * 0.34, baseY - h * 0.55);
+  g.closePath();
+  g.fill();
+}
+
+function shMountains(g, baseY, amp, color, seed){
+  g.fillStyle = color;
+  g.beginPath();
+  g.moveTo(-10, shH);
+  g.lineTo(-10, baseY);
+  let x = -10;
+  let k = seed;
+  while (x < shW + 20){
+    k = (k * 9301 + 49297) % 233280;
+    const r = k / 233280;
+    const peak = baseY - amp * (0.45 + r * 0.75);
+    const half = 40 + r * 70;
+    g.lineTo(x + half, peak);
+    x += half * 2;
+    g.lineTo(x, baseY - amp * 0.15);
+  }
+  g.lineTo(shW + 10, shH);
+  g.closePath();
+  g.fill();
+}
+
+function shBuildScene(){
+  const cv = $('showStars'); if (!cv) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  shW = cv.clientWidth; shH = cv.clientHeight;
+  cv.width = Math.round(shW * dpr); cv.height = Math.round(shH * dpr);
+  shCtx = cv.getContext('2d');
+  shCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const st = document.createElement('canvas');
+  st.width = cv.width; st.height = cv.height;
+  const g = st.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const sc = shScene().k;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  shParts = []; shClouds = []; shMeteor = null;
+
+  if (sc === 'space'){
+    const bg = g.createLinearGradient(0, 0, 0, shH);
+    bg.addColorStop(0, '#081226'); bg.addColorStop(0.55, '#0a1020'); bg.addColorStop(1, '#03060a');
+    g.fillStyle = bg; g.fillRect(0, 0, shW, shH);
+    // كوكب كبير
+    const px = shW * 0.78, py = shH * 0.22, pr = Math.min(shW, shH) * 0.16;
+    const pg = g.createRadialGradient(px - pr * 0.35, py - pr * 0.4, pr * 0.15, px, py, pr);
+    pg.addColorStop(0, '#5d7f8f'); pg.addColorStop(0.55, '#2b4652'); pg.addColorStop(1, '#101d24');
+    g.beginPath(); g.arc(px, py, pr, 0, 6.2832); g.fillStyle = pg; g.fill();
+    g.strokeStyle = 'rgba(217,180,91,.35)'; g.lineWidth = 1.4;
+    g.beginPath(); g.ellipse(px, py, pr * 1.55, pr * 0.34, -0.38, 0, 6.2832); g.stroke();
+    // كوكب صغير
+    const qx = shW * 0.16, qy = shH * 0.68, qr = Math.min(shW, shH) * 0.055;
+    const qg = g.createRadialGradient(qx - qr * 0.4, qy - qr * 0.4, qr * 0.2, qx, qy, qr);
+    qg.addColorStop(0, '#c9a05a'); qg.addColorStop(1, '#3a2a12');
+    g.beginPath(); g.arc(qx, qy, qr, 0, 6.2832); g.fillStyle = qg; g.fill();
+    for (let i = 0; i < 72; i++) shParts.push({x: Math.random() * shW, y: Math.random() * shH, r: rnd(0.6, 1.9), ph: Math.random() * 6.28, sp: rnd(0.5, 1.6), vy: rnd(0.02, 0.08), gold: Math.random() < 0.3});
+    shMeteorAt = 1.5;
+  }
+
+  if (sc === 'night'){
+    const bg = g.createLinearGradient(0, 0, 0, shH);
+    bg.addColorStop(0, '#0a1a2b'); bg.addColorStop(0.5, '#0b1a18'); bg.addColorStop(1, '#050c09');
+    g.fillStyle = bg; g.fillRect(0, 0, shW, shH);
+    // هلال
+    const mx = shW * 0.78, my = shH * 0.17, mr = Math.min(shW, shH) * 0.09;
+    g.save();
+    g.beginPath(); g.arc(mx, my, mr, 0, 6.2832);
+    const mg = g.createRadialGradient(mx - mr * 0.3, my - mr * 0.3, mr * 0.2, mx, my, mr);
+    mg.addColorStop(0, '#fdf6df'); mg.addColorStop(1, '#e2c98a');
+    g.fillStyle = mg; g.fill();
+    g.globalCompositeOperation = 'destination-out';
+    g.beginPath(); g.arc(mx + mr * 0.42, my - mr * 0.18, mr * 0.92, 0, 6.2832); g.fill();
+    g.restore();
+    // أرض + نخيل
+    g.fillStyle = '#04100b';
+    g.beginPath(); g.moveTo(0, shH); g.lineTo(0, shH * 0.84);
+    g.quadraticCurveTo(shW * 0.5, shH * 0.79, shW, shH * 0.86);
+    g.lineTo(shW, shH); g.closePath(); g.fill();
+    g.strokeStyle = '#04100b'; g.fillStyle = '#04100b';
+    const palms = [[0.08, 0.9, 0.3], [0.2, 0.93, 0.22], [0.86, 0.9, 0.27], [0.95, 0.94, 0.2]];
+    palms.forEach(pp => shPalm(g, shW * pp[0], shH * pp[1], shH * pp[2] * 0.42, pp[0] < 0.5 ? -1 : 1));
+    for (let i = 0; i < 62; i++) shParts.push({x: Math.random() * shW, y: Math.random() * shH * 0.8, r: rnd(0.5, 1.7), ph: Math.random() * 6.28, sp: rnd(0.4, 1.2), vy: rnd(0.01, 0.05), gold: Math.random() < 0.2});
+  }
+
+  if (sc === 'sunset'){
+    const bg = g.createLinearGradient(0, 0, 0, shH);
+    bg.addColorStop(0, '#2a1630'); bg.addColorStop(0.35, '#6b2f36');
+    bg.addColorStop(0.62, '#b4602f'); bg.addColorStop(0.8, '#3a1c18'); bg.addColorStop(1, '#120a0a');
+    g.fillStyle = bg; g.fillRect(0, 0, shW, shH);
+    // شمس
+    const sx = shW * 0.5, sy = shH * 0.62, sr = Math.min(shW, shH) * 0.13;
+    const sg = g.createRadialGradient(sx, sy, sr * 0.2, sx, sy, sr * 2.6);
+    sg.addColorStop(0, 'rgba(255,214,150,.95)'); sg.addColorStop(0.35, 'rgba(240,150,70,.35)'); sg.addColorStop(1, 'rgba(240,150,70,0)');
+    g.fillStyle = sg; g.beginPath(); g.arc(sx, sy, sr * 2.6, 0, 6.2832); g.fill();
+    g.fillStyle = '#ffd79a'; g.beginPath(); g.arc(sx, sy, sr, 0, 6.2832); g.fill();
+    // أرض وشجر
+    g.fillStyle = '#160d0b';
+    g.beginPath(); g.moveTo(0, shH); g.lineTo(0, shH * 0.78);
+    g.quadraticCurveTo(shW * 0.35, shH * 0.74, shW * 0.62, shH * 0.79);
+    g.quadraticCurveTo(shW * 0.85, shH * 0.83, shW, shH * 0.77);
+    g.lineTo(shW, shH); g.closePath(); g.fill();
+    g.fillStyle = '#160d0b'; g.strokeStyle = '#160d0b';
+    shPalm(g, shW * 0.13, shH * 0.8, shH * 0.17, -1);
+    shTree(g, shW * 0.3, shH * 0.795, shH * 0.1, shH * 0.09);
+    shTree(g, shW * 0.72, shH * 0.805, shH * 0.13, shH * 0.11);
+    shTree(g, shW * 0.86, shH * 0.8, shH * 0.09, shH * 0.08);
+    for (let i = 0; i < 26; i++) shParts.push({x: Math.random() * shW, y: Math.random() * shH * 0.5, r: rnd(0.5, 1.3), ph: Math.random() * 6.28, sp: rnd(0.3, 0.9), vy: 0.01, gold: true});
+    for (let i = 0; i < 4; i++) shClouds.push({x: Math.random() * shW, y: shH * (0.12 + i * 0.06), w: rnd(90, 170), h: rnd(6, 11), v: rnd(0.05, 0.13), a: rnd(0.035, 0.075)});
+  }
+
+  if (sc === 'aurora'){
+    const bg = g.createLinearGradient(0, 0, 0, shH);
+    bg.addColorStop(0, '#04121a'); bg.addColorStop(0.55, '#061a1c'); bg.addColorStop(1, '#02080a');
+    g.fillStyle = bg; g.fillRect(0, 0, shW, shH);
+    shMountains(g, shH * 0.78, shH * 0.12, '#0b2027', 12345);
+    shMountains(g, shH * 0.88, shH * 0.09, '#061214', 777);
+    for (let i = 0; i < 58; i++) shParts.push({x: Math.random() * shW, y: Math.random() * shH * 0.7, r: rnd(0.5, 1.5), ph: Math.random() * 6.28, sp: rnd(0.4, 1.1), vy: 0.01, gold: Math.random() < 0.15});
+  }
+
+  shStatic = st;
+  const nameEl = $('shSceneName');
+  if (nameEl) nameEl.textContent = shScene().n;
+  const mb = $('shMotionBtn');
+  if (mb) mb.textContent = shMotion ? '⏸' : '▶';
+}
+
+function shDrawAurora(c, t){
+  const cols = ['120,235,190', '95,200,235', '150,225,255'];
+  for (let i = 0; i < 3; i++){
+    const cx = shW * (0.22 + 0.28 * i) + Math.sin(t * 0.22 + i * 1.7) * shW * 0.10;
+    const cy = shH * (0.20 + 0.055 * i) + Math.cos(t * 0.18 + i) * shH * 0.03;
+    const rx = shW * (0.58 + 0.10 * i);
+    const ry = shH * (0.17 + 0.03 * i);
+    const g = c.createRadialGradient(cx, cy, 0, cx, cy, rx);
+    g.addColorStop(0, 'rgba(' + cols[i] + ',0.24)');
+    g.addColorStop(0.42, 'rgba(' + cols[i] + ',0.11)');
+    g.addColorStop(1, 'rgba(' + cols[i] + ',0)');
+    c.save();
+    c.translate(cx, cy);
+    c.scale(1, ry / rx);
+    c.translate(-cx, -cy);
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(cx, cy, rx, 0, 6.2832);
+    c.fill();
+    c.restore();
+  }
+}
+
+function shFrame(t){
+  if (!showMode) return;
+  const c = shCtx;
+  if (!c || !shStatic){ return; }
+  const dt = shLastT ? (t - shLastT) / 1000 : 0;
+  shLastT = t;
+  shFrames++;
+  if (!shFpsT0) shFpsT0 = t;
+  else if (t - shFpsT0 >= 1000){ shFps = Math.round(shFrames * 1000 / (t - shFpsT0)); shFrames = 0; shFpsT0 = t; }
+
+  const sec = t / 1000;
+  const sc = shScene().k;
+  c.clearRect(0, 0, shW, shH);
+  c.drawImage(shStatic, 0, 0, shW, shH);
+
+  if (sc === 'aurora') shDrawAurora(c, sec);
+
+  // نجوم بتلمع
+  for (let i = 0; i < shParts.length; i++){
+    const s = shParts[i];
+    if (shMotion){
+      s.y -= s.vy;
+      if (s.y < -4){ s.y = shH + 4; s.x = Math.random() * shW; }
+    }
+    const tw = 0.3 + 0.6 * (0.5 + 0.5 * Math.sin(sec * s.sp + s.ph));
+    c.globalAlpha = tw;
+    c.beginPath();
+    c.arc(s.x, s.y, s.r, 0, 6.2832);
+    c.fillStyle = s.gold ? '#f4e2ad' : '#dff0ff';
+    c.fill();
+  }
+  c.globalAlpha = 1;
+
+  // سحاب (غروب)
+  if (shClouds.length){
+    for (let i = 0; i < shClouds.length; i++){
+      const cl = shClouds[i];
+      if (shMotion) cl.x += cl.v;
+      if (cl.x - cl.w > shW) cl.x = -cl.w;
+      c.globalAlpha = cl.a;
+      c.fillStyle = '#ffe0b8';
+      c.beginPath();
+      c.ellipse(cl.x, cl.y, cl.w, cl.h, 0, 0, 6.2832);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+
+  // شهاب (فضاء)
+  if (sc === 'space'){
+    if (!shMeteor && sec > shMeteorAt){
+      shMeteor = {x: Math.random() * shW * 0.7, y: Math.random() * shH * 0.35, vx: 260 + Math.random() * 140, vy: 150 + Math.random() * 90, life: 0};
+    }
+    if (shMeteor && shMotion){
+      shMeteor.life += dt;
+      shMeteor.x += shMeteor.vx * dt;
+      shMeteor.y += shMeteor.vy * dt;
+      const g = c.createLinearGradient(shMeteor.x, shMeteor.y, shMeteor.x - shMeteor.vx * 0.28, shMeteor.y - shMeteor.vy * 0.28);
+      g.addColorStop(0, 'rgba(255,250,225,.95)');
+      g.addColorStop(1, 'rgba(255,250,225,0)');
+      c.strokeStyle = g; c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(shMeteor.x, shMeteor.y);
+      c.lineTo(shMeteor.x - shMeteor.vx * 0.28, shMeteor.y - shMeteor.vy * 0.28);
+      c.stroke();
+      if (shMeteor.life > 1.6 || shMeteor.x > shW + 60 || shMeteor.y > shH + 60){
+        shMeteor = null;
+        shMeteorAt = sec + 3 + Math.random() * 4;
+      }
+    }
+  }
+
+  if (shMotion) shRaf = requestAnimationFrame(shFrame);
+  else shRaf = 0;
+}
+
+function shBurst(){
+  const box = $('shBurst'); if (!box) return;
+  const n = 10;
+  for (let i = 0; i < n; i++){
+    const el = document.createElement('i');
+    box.appendChild(el);
+    const a = (Math.PI * 2 * i) / n + Math.random() * 0.4;
+    const d = 60 + Math.random() * 70;
+    const dx = Math.cos(a) * d, dy = Math.sin(a) * d;
+    const anim = el.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(0.2)', opacity: 0 }
+    ], { duration: 850 + Math.random() * 350, easing: 'cubic-bezier(.2,.7,.3,1)' });
+    anim.onfinish = () => el.remove();
+  }
+}
+
+function showDraw(){
+  if (!showMode || !ayahs.length) return;
+  const el = $('shAyah');
+  const txt = ayahs[idx] || '';
+  $('shSurah').textContent = NAMES[cur - 1] || '';
+  $('shNum').textContent = 'آية ' + (idx + 1) + ' / ' + ayahs.length;
+  $('shFill').style.width = Math.round(((idx + 1) / ayahs.length) * 100) + '%';
+  const pb = $('shPlay');
+  if (pb) pb.textContent = player.paused ? '▶ تشغيل' : '⏸ وقف';
+  if (el.textContent !== txt){
+    if (el.animate) el.animate([{opacity: 0, transform: 'scale(.94)'}, {opacity: 1, transform: 'scale(1)'}], {duration: 420, easing: 'ease-out'});
+    el.textContent = txt;
+    if (shLastIdx !== idx) shBurst();
+  }
+  shLastIdx = idx;
+}
+
+function openShow(){
+  if (!ayahs.length) return;
+  $('show').classList.remove('hidden');
+  showMode = true;
+  shLastIdx = -1;
+  shLastT = 0; shFpsT0 = 0; shFrames = 0;
+  shBuildScene();
+  cancelAnimationFrame(shRaf);
+  shRaf = requestAnimationFrame(shFrame);
+  showDraw();
+  if (player.paused) play();
+}
+function closeShow(){
+  showMode = false;
+  $('show').classList.add('hidden');
+  cancelAnimationFrame(shRaf);
+  shRaf = 0;
+  if (shCtx){ shCtx.clearRect(0, 0, shW, shH); }
+  shCtx = null; shStatic = null; shParts = []; shClouds = [];
+}
+function showNextScene(){
+  shSceneIdx = (shSceneIdx + 1) % SH_SCENES.length;
+  try { localStorage.setItem('shScene', String(shSceneIdx)); } catch(e){}
+  shLastT = 0; shFpsT0 = 0; shFrames = 0;
+  shBuildScene();
+}
+function showToggleMotion(){
+  shMotion = !shMotion;
+  try { localStorage.setItem('shMotion', shMotion ? '1' : '0'); } catch(e){}
+  const mb = $('shMotionBtn');
+  if (mb) mb.textContent = shMotion ? '⏸' : '▶';
+  if (shMotion){ shLastT = 0; cancelAnimationFrame(shRaf); shRaf = requestAnimationFrame(shFrame); }
+}
+function showTogglePlay(){
+  if (player.paused) play(); else player.pause();
+  setTimeout(showDraw, 60);
+}
+window.addEventListener('resize', () => { if (showMode) shBuildScene(); });
 
 /* ---------- boot ---------- */
 function boot(){
