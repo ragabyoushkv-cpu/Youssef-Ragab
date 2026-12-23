@@ -1,5 +1,5 @@
 /* نور القرآن — service worker بسيط: بيخلي التطبيق يتثبّت ويفتح من غير نت */
-const CACHE = 'noor-quran-v4';
+const CACHE = 'noor-quran-v5';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', e => {
